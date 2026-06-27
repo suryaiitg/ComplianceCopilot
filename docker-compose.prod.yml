@@ -1,0 +1,18 @@
+# Production overlay for the shared EC2 box behind host nginx + TLS.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+#
+# Only the frontend is published, bound to localhost. Host nginx terminates TLS
+# for cc.networktopology.online and proxies to 127.0.0.1:8090. The frontend
+# container proxies /api/ to the api service over the internal network.
+
+services:
+  pgvector:
+    ports: !reset []
+
+  api:
+    ports: !reset []
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:8090:80"

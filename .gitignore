@@ -1,0 +1,110 @@
+# ===========================================================================
+# Compliance Copilot .gitignore
+# Covers: Python (FastAPI backend), Node/React (frontend), Docker, IaC,
+# local runtime data, secrets, and OS/editor cruft.
+# ===========================================================================
+
+# ---------- Secrets & environment ----------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.compose.example
+!.env.production.ec2.example
+*.pem
+*.key
+secrets/
+**/secrets.json
+
+# ---------- Python / FastAPI ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+.eggs/
+.installed.cfg
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+dist/
+build/
+pip-wheel-metadata/
+
+# ---------- Node / React / Vite ----------
+node_modules/
+.npm/
+.pnp.*
+.yarn/*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+.turbo/
+.eslintcache
+# Vite/CRA build output (frontend)
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+
+# ---------- Local runtime data ----------
+# Uploaded PDFs and processed artifacts created at runtime
+uploads/
+storage/
+data/
+tmp/
+*.local
+
+# Local Postgres data volume (if bind-mounted on the host)
+pgdata/
+postgres-data/
+.pgdata/
+
+# ---------- Infrastructure as Code (future serverless phase) ----------
+cdk.out/
+.cdk.staging/
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# ---------- Docker ----------
+# Keep Dockerfiles & compose files tracked; ignore local overrides
+docker-compose.override.yml
+
+# ---------- Logs ----------
+*.log
+logs/
+
+# ---------- OS ----------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ---------- Editors / IDEs ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+*.swo
+*~
+
+rough

@@ -1,0 +1,56 @@
+name: compliance-copilot
+
+# ============================================================================
+# Compliance Copilot — self-contained stack (own pgvector, API, frontend).
+# Local:  docker compose up --build
+# EC2:    docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+#
+# Runs alongside ECC on the same box with its OWN pgvector container (no shared
+# Postgres) and distinct host ports, so ECC is never touched.
+# ============================================================================
+
+services:
+  pgvector:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-compliance_copilot}
+      POSTGRES_USER: ${POSTGRES_USER:-cc_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cc_dev_password}
+    ports:
+      - "5433:5432"
+    volumes:
+      - cc-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cc_app} -d ${POSTGRES_DB:-compliance_copilot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+    env_file: ./backend/.env
+    environment:
+      # Point at the pgvector service over the compose network (overrides .env).
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-cc_app}:${POSTGRES_PASSWORD:-cc_dev_password}@pgvector:5432/${POSTGRES_DB:-compliance_copilot}
+      STORAGE_DIR: /data/uploads
+    volumes:
+      - cc-uploads:/data/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      pgvector:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8090:80"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  cc-pgdata:
+  cc-uploads:
